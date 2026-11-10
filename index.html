@@ -2,28 +2,29 @@
 <html lang="id">
 <head>
 	<meta charset="UTF-8">
-		<title>The Wedding of Alim &amp; Vina</title>
+		<title>The Wedding Of Alim &amp; Vina</title>
 <meta name='robots' content='max-image-preview:large' />
-<meta name="description" content="The Wedding of Alim &amp; Vina - Sabtu, 12 Desember 2026">
-<meta property="og:title" content="The Wedding of Alim &amp; Vina">
-<meta property="og:type" content="article">
-<meta property="og:image" content="Foto%20Pw/IMG_1611.JPG.jpeg">
-<meta property="og:image:width" content="500">
-<meta property="og:image:height" content="500">
-<meta property="og:image:alt" content="The Wedding of Alim &amp; Vina">
-<meta property="og:description" content="The Wedding of Alim &amp; Vina - Sabtu, 12 Desember 2026">
+<meta name="description" content="Hadiri acara pernikahan Alim &amp; Vina Pada Sabtu, 12 Desember 2026">
+<meta property="og:title" content="The Wedding Of Alim &amp; Vina">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://undangan-alim-vina.web.app/">
+<meta property="og:image" itemprop="image" content="https://undangan-alim-vina.web.app/og-thumbnail.jpg">
+<meta property="og:image:secure_url" content="https://undangan-alim-vina.web.app/og-thumbnail.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="The Wedding Of Alim &amp; Vina">
+<meta property="og:description" content="Hadiri acara pernikahan Alim &amp; Vina Pada Sabtu, 12 Desember 2026">
 <meta property="og:locale" content="id_ID">
-<meta property="og:site_name" content="The Wedding of Alim &amp; Vina">
-<meta property="article:published_time" content="2025-08-10T21:07:31+07:00">
-<meta property="article:modified_time" content="2026-02-09T14:04:48+07:00">
-<meta property="og:updated_time" content="2026-02-09T14:04:48+07:00">
-<meta property="article:section" content="Motion">
-<meta property="article:tag" content="demo">
+<meta property="og:site_name" content="The Wedding Of Alim &amp; Vina">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Wedding Of Alim &amp; Vina">
+<meta name="twitter:description" content="Hadiri acara pernikahan Alim &amp; Vina Pada Sabtu, 12 Desember 2026">
+<meta name="twitter:image" content="https://undangan-alim-vina.web.app/og-thumbnail.jpg">
+<link itemprop="thumbnailUrl" href="https://undangan-alim-vina.web.app/og-thumbnail.jpg">
 <link rel='dns-prefetch' href='//unpkg.com' />
 <link rel='dns-prefetch' href='//cdnjs.cloudflare.com' />
 <link rel='dns-prefetch' href='//cdn.jsdelivr.net' />
-<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://hi.inviee.id/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fhi.inviee.id%2Fblue-javanese%2F" />
-<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://hi.inviee.id/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fhi.inviee.id%2Fblue-javanese%2F&#038;format=xml" />
 <style id="wp-img-auto-sizes-contain-inline-css">
 img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 /*# sourceURL=wp-img-auto-sizes-contain-inline-css */
@@ -697,6 +698,10 @@ img[src=""] {
 					</span>
 					</a>
 				</div>
+				<div class="qr-cover-note">
+					<i class="fas fa-qrcode" aria-hidden="true"></i>
+					<span>Mohon tunjukkan Kode QR pada acara untuk proses check-in</span>
+				</div>
 								</div>
 				</div>
 				<div class="elementor-element elementor-element-ece9a79 elementor-widget elementor-widget-html" data-id="ece9a79" data-element_type="widget" data-e-type="widget" data-widget_type="html.default">
@@ -1323,6 +1328,19 @@ Jawa Timur 60198</h2>				</div>
 		</div>
 					</div>
 		</section>
+		<!-- Note QR Check-in pada Rangkaian Acara -->
+		<div class="qr-event-note-card muncul-atas">
+			<div class="qr-event-note-icon">
+				<i class="fas fa-qrcode" aria-hidden="true"></i>
+			</div>
+			<div class="qr-event-note-text">
+				<strong>Note Kehadiran</strong>
+				<p>Mohon tunjukkan Kode QR pada acara untuk proses check-in</p>
+			</div>
+			<button type="button" class="qr-event-note-btn" onclick="var t=document.getElementById('ewf-trigger-786b623'); if(t) t.click();">
+				<i class="fas fa-qrcode" aria-hidden="true"></i> Buka Kode QR
+			</button>
+		</div>
 					</div>
 		</div>
 					</div>
@@ -2475,6 +2493,95 @@ window.addEventListener("scroll", function() {
 .fade-in2, .muncul-atas2, .muncul-bawah2, .muncul-kiri2, .muncul-kanan2, .zoom-in2, .zoom-out2 {
   transition-delay: 0.14s;
 }
+
+/* Note QR Check-in Styling */
+.qr-cover-note {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(18, 34, 62, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #f8efd4;
+  font-size: 11.5px;
+  line-height: 1.35;
+  letter-spacing: 0.2px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  max-width: 90%;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.qr-cover-note i {
+  color: #e6c15a;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.qr-event-note-card {
+  margin: 18px auto 6px;
+  max-width: 92%;
+  background: linear-gradient(135deg, rgba(20, 38, 68, 0.94) 0%, rgba(31, 56, 96, 0.94) 100%);
+  border: 1.5px solid #d4af37;
+  border-radius: 16px;
+  padding: 15px 16px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 28, 52, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.qr-event-note-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f3d27a;
+  font-size: 18px;
+}
+.qr-event-note-text strong {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #f3d27a;
+  margin-bottom: 3px;
+}
+.qr-event-note-text p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #f5f7fa;
+}
+.qr-event-note-btn {
+  margin-top: 4px;
+  background: linear-gradient(135deg, #d4af37 0%, #b58d22 100%);
+  color: #16243e;
+  border: none;
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.qr-event-note-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(212, 175, 55, 0.5);
+}
 </style>				</div>
 				</div>
 					</div>
@@ -2544,7 +2651,7 @@ var WdsAudio = {"source":"url","audio_link":"Lagu\/A%20Thousand%20Years.mp3","au
                     </div>
                 </div>
                 <div class="ewf-footer-area">
-                    <p class="instruction">Mohon tunjukkan QR Code ini di lokasi acara.</p>
+                    <p class="instruction">Mohon tunjukkan Kode QR pada acara untuk proses check-in.</p>
                     <a class="ewf-download-button ewf-download-exclude" href="#" data-filename="qrcode.png">Download QR Code</a>
                     <a class="ewf-e-invitation-button" href="#" data-filename="e-invitation.png" data-card-id="ewf-card-786b623">Download E-Invitation</a>
                     

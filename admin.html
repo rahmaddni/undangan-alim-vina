@@ -998,9 +998,256 @@
                 max-height: 55vh;
             }
         }
+
+        /* ==========================================
+           ADMIN AUTHENTICATION & LOGIN OVERLAY
+           ========================================== */
+        body.auth-locked {
+            overflow: hidden !important;
+            height: 100vh;
+        }
+
+        body.auth-locked > header,
+        body.auth-locked > main,
+        body.auth-locked > nav,
+        body.auth-locked > footer {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #362519 0%, #160f0b 75%);
+            z-index: 95000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            opacity: 1;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .login-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .login-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(197, 155, 39, 0.35);
+            animation: loginCardEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes loginCardEnter {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes loginShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .login-card.shake {
+            animation: loginShake 0.4s ease;
+        }
+
+        .login-card-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-brown) 100%);
+            padding: 2rem 1.75rem 1.75rem;
+            text-align: center;
+            border-bottom: 2px solid var(--gold-accent);
+            position: relative;
+        }
+
+        .login-monogram {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--gold-light);
+            background: rgba(197, 155, 39, 0.14);
+            margin: 0 auto 0.85rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        .login-card-header h2 {
+            font-family: 'Cinzel', serif;
+            color: #ffffff;
+            font-size: 1.35rem;
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+        }
+
+        .login-card-header p {
+            color: var(--gold-light);
+            font-size: 0.82rem;
+            opacity: 0.9;
+        }
+
+        .login-card-body {
+            padding: 1.75rem;
+        }
+
+        .login-error-box {
+            display: none;
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #be123c;
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-bottom: 1.1rem;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .login-error-box.show {
+            display: flex;
+        }
+
+        .login-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .login-input-wrap i.input-icon {
+            position: absolute;
+            left: 0.95rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .login-input-wrap input {
+            width: 100%;
+            padding-left: 2.55rem !important;
+            padding-right: 2.6rem !important;
+            height: 46px;
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 0.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .password-toggle-btn:hover {
+            color: var(--text-dark);
+            background: #f3efe8;
+        }
+
+        .login-remember-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0.35rem 0 1.25rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .login-remember-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            margin: 0;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .login-remember-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--gold-accent);
+            cursor: pointer;
+        }
+
+        .login-footer-note {
+            text-align: center;
+            margin-top: 1.15rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
     </style>
 </head>
-<body>
+<body class="auth-locked">
+
+    <!-- Fullscreen Admin Login Gate -->
+    <div id="admin-login-overlay" class="login-overlay">
+        <div id="admin-login-card" class="login-card">
+            <div class="login-card-header">
+                <div class="login-monogram">AV</div>
+                <h2>Admin Login</h2>
+                <p>Dashboard Undangan Alim &amp; Vina</p>
+            </div>
+            <div class="login-card-body">
+                <div id="login-error-box" class="login-error-box">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="login-error-text">Username atau password salah!</span>
+                </div>
+                <form id="form-admin-login" onsubmit="handleAdminLogin(event)" autocomplete="on">
+                    <div class="form-group">
+                        <label for="login-username">Username Admin</label>
+                        <div class="login-input-wrap">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="login-username" name="username" placeholder="Masukkan username" required autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="login-input-wrap">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="login-password" name="password" placeholder="Masukkan password" required autocomplete="current-password">
+                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" title="Tampilkan/Sembunyikan Password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="login-remember-row">
+                        <label for="login-remember">
+                            <input type="checkbox" id="login-remember" checked>
+                            Ingat sesi login di perangkat ini
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-gold" style="width: 100%; min-height: 46px; font-size: 0.95rem;">
+                        <i class="fas fa-sign-in-alt"></i> Masuk ke Dashboard
+                    </button>
+                </form>
+                <div class="login-footer-note">
+                    <i class="fas fa-shield-alt" style="color: var(--gold-accent);"></i> Area terbatas khusus pengelola undangan
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Header -->
     <header class="admin-header">
@@ -1021,6 +1268,12 @@
             <a href="/api/export" class="btn btn-gold" title="Download Data Tamu ke Excel">
                 <i class="fas fa-file-csv"></i> CSV
             </a>
+            <button onclick="openAdminAccountModal()" class="btn btn-outline-gold" title="Pengaturan Akun & Password Admin">
+                <i class="fas fa-user-shield"></i> Akun
+            </button>
+            <button onclick="handleAdminLogout()" class="btn btn-danger" title="Keluar dari Dashboard Admin">
+                <i class="fas fa-sign-out-alt"></i> Keluar
+            </button>
         </div>
     </header>
 
@@ -1181,24 +1434,75 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="base-url">Domain / Base URL Undangan</label>
-                    <input type="text" id="base-url" value="" onchange="updateBaseUrl()">
-                    <div class="form-helper">Ubah jika di-upload ke domain online (contoh: https://undangan-alim-vina.web.app)</div>
+                    <label for="base-url">Domain / Base URL Undangan (Untuk Link WA)</label>
+                    <div style="display: flex; gap: 0.45rem;">
+                        <input type="text" id="base-url" value="https://undangan-alim-vina.web.app" onchange="updateBaseUrl()" style="flex: 1;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="setOnlineBaseUrl()" title="Gunakan Domain Online agar Thumbnail Foto Muncul di WA">
+                            <i class="fas fa-globe"></i> Online
+                        </button>
+                    </div>
+                    <div class="form-helper">Gunakan domain online (<code>https://undangan-alim-vina.web.app</code>) agar thumbnail foto pengantin muncul saat dikirim ke WhatsApp.</div>
                 </div>
 
                 <div class="form-group">
-                    <label for="wa-template">Template Pesan WhatsApp</label>
-                    <textarea id="wa-template" rows="4" style="font-size: 0.8rem; line-height: 1.4;" onchange="saveTemplate()">Kepada Yth.
-{sapaan} {nama}
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                        <label for="wa-template" style="margin-bottom: 0;">Template Pesan WhatsApp</label>
+                        <button type="button" class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.72rem;" onclick="resetWaTemplate()">
+                            <i class="fas fa-undo"></i> Reset Default
+                        </button>
+                    </div>
+                    <textarea id="wa-template" rows="9" style="font-size: 0.8rem; line-height: 1.45;" oninput="updateWaPreview()" onchange="saveTemplate()">_Assalamualaikum Warahmatullahi Wabarakatuh_
 
-Tanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir di pernikahan kami:
-*Alim & Vina*
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang {sapaan} *{nama}* untuk menghadiri acara kami.
 
-Detail acara, lokasi, dan QR Code kehadiran dapat diakses melalui tautan berikut:
+*Akad & Resepsi pada tanggal 12 Desember 2026*
+
+*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi:
+
 {link}
 
-Merupakan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa restu. Terima kasih.</textarea>
-                    <div class="form-helper">Variabel: <code>{nama}</code>, <code>{sapaan}</code>, <code>{link}</code></div>
+*Note: Mohon tunjukkan Kode QR pada acara untuk proses check-in*
+
+Merupakan suatu kebahagiaan bagi kami apabila {sapaan} berkenan untuk hadir dan memberikan doa restu.
+
+
+*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini, dikarenakan tempat dan waktu terjangkau*
+
+Terima kasih banyak atas perhatiannya.
+
+Salam Hormat
+Alim & Vina</textarea>
+                    <div class="form-helper">Variabel otomatis: <code>{nama}</code>, <code>{sapaan}</code>, <code>{link}</code> • Format WA: <code>*tebal*</code>, <code>_miring_</code></div>
+                </div>
+
+                <!-- Live WhatsApp Bubble & Link Preview -->
+                <div style="background: #0b141a; border-radius: 12px; padding: 0.85rem; margin-top: 0.5rem; border: 1px solid #202c33;">
+                    <div style="font-size: 0.72rem; color: #8696a0; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span><i class="fab fa-whatsapp" style="color: #25d366;"></i> Preview Tampilan Pesan di WhatsApp</span>
+                        <span style="font-size: 0.68rem; opacity: 0.8;">Simulasi Tamu</span>
+                    </div>
+                    <div style="background: #202c33; border-radius: 10px; padding: 0.5rem; color: #e9edef; font-size: 0.78rem; line-height: 1.45;">
+                        <!-- Link Preview Box inside WA bubble -->
+                        <div style="background: #182229; border-radius: 8px; overflow: hidden; display: flex; align-items: stretch; margin-bottom: 0.55rem; border-left: 3px solid var(--gold-accent);">
+                            <img src="/og-thumbnail.jpg" alt="Alim & Vina" style="width: 74px; height: 74px; object-fit: cover; flex-shrink: 0;">
+                            <div style="padding: 0.45rem 0.65rem; display: flex; flex-direction: column; justify-content: center; min-width: 0;">
+                                <div style="font-weight: 700; color: #ffffff; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">The Wedding Of Alim &amp; Vina</div>
+                                <div style="color: #8696a0; font-size: 0.7rem; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Hadiri acara pernikahan Alim &amp; Vina Pada Sabtu, 12 Desember 2026</div>
+                                <div id="wa-preview-domain" style="color: #667781; font-size: 0.66rem; margin-top: 2px;">undangan-alim-vina.web.app</div>
+                            </div>
+                        </div>
+                        <!-- Formatted Message Text -->
+                        <div id="wa-preview-body" style="white-space: pre-wrap; word-break: break-word; padding: 0 0.25rem 0.2rem;"></div>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 0.75rem; display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" style="flex: 1;" onclick="openAdminAccountModal()">
+                        <i class="fas fa-key"></i> Ubah Password Admin
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="handleAdminLogout()">
+                        <i class="fas fa-sign-out-alt"></i> Keluar
+                    </button>
                 </div>
             </div>
         </div>
@@ -1392,6 +1696,64 @@ Merupakan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa re
         </div>
     </div>
 
+    <!-- Admin Account & Change Password Modal -->
+    <div id="admin-account-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 440px;">
+            <button class="modal-close" onclick="closeAdminAccountModal()">&times;</button>
+            <h3 style="font-family: 'Cinzel', serif; font-size: 1.2rem; margin-bottom: 0.35rem; color: var(--primary-brown);">
+                <i class="fas fa-user-shield" style="color: var(--gold-accent);"></i> Pengaturan Akun Admin
+            </h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Perbarui username dan password untuk mengakses halaman Admin Dashboard ini.
+            </p>
+            <form id="form-admin-account" onsubmit="handleSaveAdminAccount(event)">
+                <div class="form-group">
+                    <label for="acc-username">Username Baru</label>
+                    <div class="login-input-wrap">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="acc-username" required minlength="3" placeholder="Masukkan username baru">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="acc-current-password">Password Saat Ini *</label>
+                    <div class="login-input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="acc-current-password" required placeholder="Masukkan password lama">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('acc-current-password', this)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="acc-new-password">Password Baru *</label>
+                    <div class="login-input-wrap">
+                        <i class="fas fa-key input-icon"></i>
+                        <input type="password" id="acc-new-password" required minlength="4" placeholder="Minimal 4 karakter">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('acc-new-password', this)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="acc-confirm-password">Konfirmasi Password Baru *</label>
+                    <div class="login-input-wrap">
+                        <i class="fas fa-check-double input-icon"></i>
+                        <input type="password" id="acc-confirm-password" required minlength="4" placeholder="Ulangi password baru">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('acc-confirm-password', this)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.75rem; margin-top: 1.35rem;">
+                    <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeAdminAccountModal()">Batal</button>
+                    <button type="submit" class="btn btn-gold" style="flex: 2;">
+                        <i class="fas fa-save"></i> Simpan Akun
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="/firebase-backend.js?v=20261103_3"></script>
     <script>
         let allGuests = [];
@@ -1401,36 +1763,115 @@ Merupakan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa re
         let isProcessingScan = false;
         let currentQuickFilter = 'all';
 
-        // Initialize Base URL
-        const savedBaseUrl = localStorage.getItem('ao_base_url');
-        if (savedBaseUrl && !(savedBaseUrl.includes('localhost') && !window.location.hostname.includes('localhost'))) {
+        const DEFAULT_ONLINE_URL = 'https://undangan-alim-vina.web.app';
+        const DEFAULT_WA_TEMPLATE = `_Assalamualaikum Warahmatullahi Wabarakatuh_
+
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang {sapaan} *{nama}* untuk menghadiri acara kami.
+
+*Akad & Resepsi pada tanggal 12 Desember 2026*
+
+*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi:
+
+{link}
+
+*Note: Mohon tunjukkan Kode QR pada acara untuk proses check-in*
+
+Merupakan suatu kebahagiaan bagi kami apabila {sapaan} berkenan untuk hadir dan memberikan doa restu.
+
+
+*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini, dikarenakan tempat dan waktu terjangkau*
+
+Terima kasih banyak atas perhatiannya.
+
+Salam Hormat
+Alim & Vina`;
+
+        // Initialize Base URL (Default to online Firebase domain so WhatsApp link preview thumbnail works)
+        const savedBaseUrl = localStorage.getItem('ao_base_url_v2');
+        if (savedBaseUrl) {
             baseUrl = savedBaseUrl;
         } else {
-            baseUrl = window.location.origin;
-            localStorage.setItem('ao_base_url', baseUrl);
+            baseUrl = window.location.hostname.includes('localhost') ? DEFAULT_ONLINE_URL : window.location.origin;
+            localStorage.setItem('ao_base_url_v2', baseUrl);
         }
         document.getElementById('base-url').value = baseUrl;
 
-        // Load saved WA template if any
-        const savedTemplate = localStorage.getItem('ao_wa_template');
+        // Load saved WA template (v3 includes the QR check-in note)
+        const savedTemplate = localStorage.getItem('ao_wa_template_v3');
         if (savedTemplate) {
-            document.getElementById('wa-template').value = savedTemplate.replace(/Thomas & Lydia/g, 'Alim & Vina');
+            document.getElementById('wa-template').value = savedTemplate;
+        } else {
+            document.getElementById('wa-template').value = DEFAULT_WA_TEMPLATE;
+            localStorage.setItem('ao_wa_template_v3', DEFAULT_WA_TEMPLATE);
+        }
+
+        function setOnlineBaseUrl() {
+            document.getElementById('base-url').value = DEFAULT_ONLINE_URL;
+            updateBaseUrl();
         }
 
         function updateBaseUrl() {
             let val = document.getElementById('base-url').value.trim();
             if (val.endsWith('/')) val = val.slice(0, -1);
-            baseUrl = val || window.location.origin;
-            localStorage.setItem('ao_base_url', baseUrl);
+            baseUrl = val || DEFAULT_ONLINE_URL;
+            localStorage.setItem('ao_base_url_v2', baseUrl);
             renderTable();
+            updateWaPreview();
             showToast('Base URL diperbarui!');
         }
 
         function saveTemplate() {
             const val = document.getElementById('wa-template').value;
-            localStorage.setItem('ao_wa_template', val);
+            localStorage.setItem('ao_wa_template_v3', val);
+            updateWaPreview();
             showToast('Template WhatsApp disimpan!');
         }
+
+        function resetWaTemplate() {
+            document.getElementById('wa-template').value = DEFAULT_WA_TEMPLATE;
+            localStorage.setItem('ao_wa_template_v3', DEFAULT_WA_TEMPLATE);
+            updateWaPreview();
+            renderTable();
+            showToast('Template dikembalikan ke format standar!');
+        }
+
+        function formatWaMarkupToHtml(rawText) {
+            let safe = escapeHtml(rawText);
+            // Format *bold*
+            safe = safe.replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+            // Format _italic_
+            safe = safe.replace(/_([^_\n]+)_/g, '<em>$1</em>');
+            // Format URLs as green WA links
+            safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<span style="color:#53bdeb;text-decoration:underline;">$1</span>');
+            return safe;
+        }
+
+        function updateWaPreview() {
+            const previewEl = document.getElementById('wa-preview-body');
+            const domainEl = document.getElementById('wa-preview-domain');
+            if (!previewEl) return;
+
+            const sampleGuest = (allGuests && allGuests.length > 0)
+                ? allGuests[0]
+                : { name: 'Budi Santoso', salutation: 'Bapak/Ibu/Saudara/i', id: 'gst_sample' };
+
+            const sampleLink = `${baseUrl}/?to=${encodeURIComponent(sampleGuest.name)}`;
+            const rawTemplate = document.getElementById('wa-template').value || DEFAULT_WA_TEMPLATE;
+            const filled = rawTemplate
+                .replace(/{nama}/g, sampleGuest.name)
+                .replace(/{sapaan}/g, sampleGuest.salutation || 'Bapak/Ibu/Saudara/i')
+                .replace(/{link}/g, sampleLink);
+
+            previewEl.innerHTML = formatWaMarkupToHtml(filled);
+            if (domainEl) {
+                try {
+                    domainEl.textContent = new URL(baseUrl).hostname;
+                } catch (e) {
+                    domainEl.textContent = 'undangan-alim-vina.web.app';
+                }
+            }
+        }
+        setTimeout(updateWaPreview, 50);
 
         function switchTab(tab) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1481,6 +1922,7 @@ Merupakan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa re
                     updateStats(data.stats);
                     updateChipCounters();
                     handleFilter();
+                    updateWaPreview();
                 }
             } catch (err) {
                 console.error('Gagal mengambil data:', err);
@@ -1545,21 +1987,41 @@ Merupakan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa re
             return p;
         }
 
-        function createWaUrl(guest) {
-            const rawPhone = formatWaPhone(guest.phone);
-            const template = document.getElementById('wa-template').value;
+        function buildWaMessageText(guest) {
+            const template = document.getElementById('wa-template').value || DEFAULT_WA_TEMPLATE;
             const link = generateLink(guest.name, guest.salutation, guest.id);
-            const text = template
+            return template
                 .replace(/{nama}/g, guest.name)
                 .replace(/{sapaan}/g, guest.salutation || 'Bapak/Ibu/Saudara/i')
                 .replace(/{link}/g, link);
+        }
 
+        function createWaUrl(guest) {
+            const rawPhone = formatWaPhone(guest.phone);
+            const text = buildWaMessageText(guest);
             const encodedText = encodeURIComponent(text);
             if (rawPhone) {
                 return `https://api.whatsapp.com/send?phone=${rawPhone}&text=${encodedText}`;
             } else {
                 return `https://api.whatsapp.com/send?text=${encodedText}`;
             }
+        }
+
+        function copyWaMessage(guestId) {
+            const g = allGuests.find(item => item.id === guestId);
+            if (!g) return;
+            const text = buildWaMessageText(g);
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`Pesan undangan WA untuk ${g.name} berhasil disalin!`);
+            }).catch(() => {
+                const temp = document.createElement('textarea');
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                showToast(`Pesan undangan WA untuk ${g.name} berhasil disalin!`);
+            });
         }
 
         function setQuickFilter(type, el) {
@@ -1702,9 +2164,12 @@ Merupakan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa re
                         </td>
                         <td style="text-align: right;">
                             <div class="action-buttons" style="justify-content: flex-end;">
-                                <a href="${waUrl}" target="_blank" class="btn btn-sm btn-success" title="Kirim via WhatsApp">
+                                <a href="${waUrl}" target="_blank" class="btn btn-sm btn-success" title="Kirim langsung via WhatsApp">
                                     <i class="fab fa-whatsapp"></i> WA
                                 </a>
+                                <button class="btn btn-sm btn-outline-gold" onclick="copyWaMessage('${g.id}')" title="Salin Teks Pesan Undangan WhatsApp">
+                                    <i class="fas fa-comment-dots"></i> Teks
+                                </button>
                                 <a href="${previewLink}" target="_blank" class="btn btn-sm btn-outline-gold" title="Preview Undangan Tamu Ini (Tanpa Mengunci Perangkat)">
                                     <i class="fas fa-eye"></i>
                                 </a>
@@ -1759,6 +2224,9 @@ Merupakan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa re
                             <a href="${waUrl}" target="_blank" class="btn btn-sm btn-success" style="flex:1;">
                                 <i class="fab fa-whatsapp"></i> WhatsApp
                             </a>
+                            <button class="btn btn-sm btn-outline-gold" onclick="copyWaMessage('${g.id}')" title="Salin Teks Pesan WA">
+                                <i class="fas fa-comment-dots"></i>
+                            </button>
                             <a href="${previewLink}" target="_blank" class="btn btn-sm btn-outline-gold" title="Preview Undangan (Tanpa Mengunci)">
                                 <i class="fas fa-eye"></i>
                             </a>
@@ -2384,8 +2852,208 @@ Merupakan kehormatan bagi kami apabila Anda berkenan hadir dan memberikan doa re
                 .replace(/'/g, '&#039;');
         }
 
-        // Initial Load
-        fetchGuests();
+        // ==========================================
+        // ADMIN AUTHENTICATION SYSTEM
+        // ==========================================
+        const ADMIN_AUTH_STORAGE_KEY = 'ao_admin_credentials_v1';
+        const ADMIN_SESSION_KEY = 'ao_admin_session_v1';
+        const DEFAULT_ADMIN_USER = 'admin';
+        const DEFAULT_ADMIN_PASS = 'alimvina2026';
+
+        function getAdminCredentials() {
+            try {
+                const raw = localStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.username && parsed.password) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            return {
+                username: DEFAULT_ADMIN_USER,
+                password: DEFAULT_ADMIN_PASS
+            };
+        }
+
+        function saveAdminCredentials(username, password) {
+            localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify({
+                username: username.trim(),
+                password: password,
+                updatedAt: new Date().toISOString()
+            }));
+        }
+
+        function isAdminAuthenticated() {
+            try {
+                const sessionRaw = localStorage.getItem(ADMIN_SESSION_KEY) || sessionStorage.getItem(ADMIN_SESSION_KEY);
+                if (!sessionRaw) return false;
+                const session = JSON.parse(sessionRaw);
+                if (!session || !session.loggedIn) return false;
+                if (session.expiresAt && Date.now() > session.expiresAt) {
+                    localStorage.removeItem(ADMIN_SESSION_KEY);
+                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                    return false;
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function unlockAdminDashboard() {
+            document.body.classList.remove('auth-locked');
+            const overlay = document.getElementById('admin-login-overlay');
+            if (overlay) overlay.classList.add('hidden');
+            fetchGuests();
+        }
+
+        function lockAdminDashboard() {
+            document.body.classList.add('auth-locked');
+            const overlay = document.getElementById('admin-login-overlay');
+            if (overlay) overlay.classList.remove('hidden');
+            const passInput = document.getElementById('login-password');
+            if (passInput) passInput.value = '';
+            const userField = document.getElementById('login-username');
+            if (userField) setTimeout(() => userField.focus(), 150);
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('login-username').value.trim();
+            const passwordInput = document.getElementById('login-password').value;
+            const rememberMe = document.getElementById('login-remember').checked;
+            const errorBox = document.getElementById('login-error-box');
+            const errorText = document.getElementById('login-error-text');
+            const loginCard = document.getElementById('admin-login-card');
+
+            const creds = getAdminCredentials();
+
+            if (usernameInput.toLowerCase() === creds.username.toLowerCase() && passwordInput === creds.password) {
+                errorBox.classList.remove('show');
+                const sessionPayload = JSON.stringify({
+                    loggedIn: true,
+                    username: creds.username,
+                    loginAt: Date.now(),
+                    expiresAt: rememberMe ? (Date.now() + 7 * 24 * 60 * 60 * 1000) : (Date.now() + 12 * 60 * 60 * 1000)
+                });
+
+                if (rememberMe) {
+                    localStorage.setItem(ADMIN_SESSION_KEY, sessionPayload);
+                } else {
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, sessionPayload);
+                }
+
+                unlockAdminDashboard();
+                showToast(`Selamat datang, ${creds.username}!`);
+            } else {
+                errorText.textContent = 'Username atau password yang Anda masukkan salah!';
+                errorBox.classList.add('show');
+                loginCard.classList.remove('shake');
+                void loginCard.offsetWidth; // trigger reflow
+                loginCard.classList.add('shake');
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (icon) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                }
+            } else {
+                input.type = 'password';
+                if (icon) {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            }
+        }
+
+        function openAdminAccountModal() {
+            const creds = getAdminCredentials();
+            document.getElementById('acc-username').value = creds.username;
+            document.getElementById('acc-current-password').value = '';
+            document.getElementById('acc-new-password').value = '';
+            document.getElementById('acc-confirm-password').value = '';
+            document.getElementById('admin-account-modal').classList.add('active');
+        }
+
+        function closeAdminAccountModal() {
+            document.getElementById('admin-account-modal').classList.remove('active');
+        }
+
+        function handleSaveAdminAccount(e) {
+            e.preventDefault();
+            const newUsername = document.getElementById('acc-username').value.trim();
+            const currentPass = document.getElementById('acc-current-password').value;
+            const newPass = document.getElementById('acc-new-password').value;
+            const confirmPass = document.getElementById('acc-confirm-password').value;
+
+            const creds = getAdminCredentials();
+
+            if (currentPass !== creds.password) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Password Lama Salah',
+                    text: 'Password saat ini yang Anda masukkan tidak sesuai.'
+                });
+                return;
+            }
+
+            if (newPass.length < 4) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Password Terlalu Pendek',
+                    text: 'Password baru minimal harus terdiri dari 4 karakter.'
+                });
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Konfirmasi Tidak Cocok',
+                    text: 'Password baru dan konfirmasi password tidak sama.'
+                });
+                return;
+            }
+
+            saveAdminCredentials(newUsername, newPass);
+            closeAdminAccountModal();
+            showToast('Username & Password Admin berhasil diperbarui!');
+        }
+
+        async function handleAdminLogout() {
+            const confirm = await Swal.fire({
+                title: 'Keluar dari Admin?',
+                text: 'Sesi login Anda akan diakhiri dan halaman kembali dikunci.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b635b',
+                confirmButtonText: '<i class="fas fa-sign-out-alt"></i> Ya, Keluar',
+                cancelButtonText: 'Batal'
+            });
+
+            if (confirm.isConfirmed) {
+                localStorage.removeItem(ADMIN_SESSION_KEY);
+                sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                lockAdminDashboard();
+                showToast('Anda telah keluar dari sesi Admin.');
+            }
+        }
+
+        // Initial Load (Protected by Admin Auth)
+        if (isAdminAuthenticated()) {
+            unlockAdminDashboard();
+        } else {
+            lockAdminDashboard();
+        }
     </script>
 </body>
 </html>
