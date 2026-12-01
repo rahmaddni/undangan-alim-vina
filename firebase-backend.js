@@ -8,6 +8,7 @@
 
     const STORAGE_KEY = 'undangan_guests_db_v1';
     const SEEDED_KEY = 'undangan_guests_seeded_v1';
+    const UNLOCKED_SENTINEL = '__UNLOCKED__';
 
     const FIREBASE_CONFIG = {
         projectId: "undangan-alim-vina",
@@ -471,6 +472,9 @@
 
         // 5. POST /api/guests (Single or Bulk)
         if (path === '/api/guests' && method === 'POST') {
+            const lockEnabled = body.lock_enabled !== false;
+            const initialDeviceToken = lockEnabled ? null : UNLOCKED_SENTINEL;
+
             if (body.bulk && Array.isArray(body.names)) {
                 const category = String(body.category || 'Umum').trim() || 'Umum';
                 const salutation = String(body.salutation || 'Bapak/Ibu/Saudara/i').trim() || 'Bapak/Ibu/Saudara/i';
@@ -489,7 +493,7 @@
                             message: '',
                             checked_in: false,
                             checkin_time: null,
-                            device_token: null,
+                            device_token: initialDeviceToken,
                             locked_at: null,
                             created_at: nowStr,
                             updated_at: nowStr
@@ -524,7 +528,7 @@
                 message: String(body.message || '').trim(),
                 checked_in: false,
                 checkin_time: null,
-                device_token: null,
+                device_token: initialDeviceToken,
                 locked_at: null,
                 created_at: nowStr,
                 updated_at: nowStr
@@ -564,6 +568,16 @@
                     target.checkin_time = nowStr;
                 } else if (!target.checked_in) {
                     target.checkin_time = null;
+                }
+            }
+            if ('lock_enabled' in body) {
+                const wantLock = Boolean(body.lock_enabled);
+                if (!wantLock) {
+                    target.device_token = UNLOCKED_SENTINEL;
+                    target.locked_at = null;
+                } else if (target.device_token === UNLOCKED_SENTINEL) {
+                    target.device_token = null;
+                    target.locked_at = null;
                 }
             }
             target.updated_at = nowStr;
@@ -715,6 +729,16 @@
                 });
             }
 
+            // 3b. If guest invitation is set to Unlocked (Bebas Multi-Perangkat), allow without locking
+            if (target.device_token === UNLOCKED_SENTINEL) {
+                return makeJsonResponse({
+                    success: true,
+                    allowed: true,
+                    status: 'unlocked',
+                    guest: target
+                });
+            }
+
             // 4. Check 1-Device Lock
             if (!target.device_token) {
                 if (deviceToken) {
@@ -774,6 +798,39 @@
             return makeJsonResponse({
                 success: true,
                 message: `Kunci perangkat untuk '${target.name}' berhasil direset. Link kini dapat dibuka di perangkat baru.`,
+                guest: target,
+                stats: calculateStats(liveGuests)
+            });
+        }
+
+        // 11. POST /api/toggle-device-lock (Admin toggles between 1-Device Lock vs Unlocked/Bebas)
+        if (path === '/api/toggle-device-lock' && method === 'POST') {
+            const guestId = String(body.id || '').trim();
+            const wantLock = Boolean(body.lock_enabled);
+            if (!guestId) {
+                return makeJsonResponse({ success: false, message: 'ID tamu diperlukan' }, 400);
+            }
+            const liveGuests = await fetchLiveGuestsFromFirestore();
+            const target = liveGuests.find(g => g.id === guestId);
+            if (!target) {
+                return makeJsonResponse({ success: false, message: 'Tamu tidak ditemukan' }, 404);
+            }
+            if (wantLock) {
+                target.device_token = null;
+                target.locked_at = null;
+            } else {
+                target.device_token = UNLOCKED_SENTINEL;
+                target.locked_at = null;
+            }
+            target.updated_at = nowStr;
+            saveLocalGuests(liveGuests);
+            await syncGuestToFirestore(target);
+
+            return makeJsonResponse({
+                success: true,
+                message: wantLock
+                    ? `Kunci Undangan (1 HP) untuk '${target.name}' diaktifkan.`
+                    : `Undangan '${target.name}' diubah menjadi Tidak Dikunci (bebas dibuka di banyak perangkat).`,
                 guest: target,
                 stats: calculateStats(liveGuests)
             });

@@ -1380,6 +1380,15 @@
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <label for="guest-lock-mode"><i class="fas fa-lock" style="color: var(--gold-accent);"></i> Opsi Kunci Undangan (1 Perangkat)</label>
+                            <select id="guest-lock-mode">
+                                <option value="true" selected>🔒 Kunci Undangan (Hanya bisa dibuka di 1 HP)</option>
+                                <option value="false">🔓 Tidak Dikunci (Bebas dibuka di banyak HP)</option>
+                            </select>
+                            <div class="form-helper">Pilih <strong>Tidak Dikunci</strong> jika link akan dibagikan ke grup atau dibuka di beberapa perangkat.</div>
+                        </div>
+
                         <button type="submit" class="btn btn-gold" style="width: 100%; min-height: 46px; margin-top: 0.25rem;">
                             <i class="fas fa-magic"></i> Simpan & Buat Link Undangan + QR
                         </button>
@@ -1416,6 +1425,15 @@
                                     <option value="Sahabat">Sahabat</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bulk-lock-mode"><i class="fas fa-lock" style="color: var(--gold-accent);"></i> Opsi Kunci Undangan (1 Perangkat)</label>
+                            <select id="bulk-lock-mode">
+                                <option value="true" selected>🔒 Kunci Undangan (Hanya bisa dibuka di 1 HP)</option>
+                                <option value="false">🔓 Tidak Dikunci (Bebas dibuka di banyak HP)</option>
+                            </select>
+                            <div class="form-helper">Pengaturan kunci berlaku untuk seluruh tamu yang ditambahkan sekaligus.</div>
                         </div>
 
                         <button type="submit" class="btn btn-gold" style="width: 100%; min-height: 46px; margin-top: 0.25rem;">
@@ -1685,6 +1703,13 @@ Alim & Vina</textarea>
                     </div>
                 </div>
                 <div class="form-group">
+                    <label for="edit-lock-mode">Opsi Kunci Undangan (1 Perangkat)</label>
+                    <select id="edit-lock-mode">
+                        <option value="true">🔒 Kunci Undangan (1 HP)</option>
+                        <option value="false">🔓 Tidak Dikunci (Bebas Banyak HP)</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="edit-message">Ucapan / Pesan</label>
                     <textarea id="edit-message" rows="2"></textarea>
                 </div>
@@ -1754,7 +1779,7 @@ Alim & Vina</textarea>
         </div>
     </div>
 
-    <script src="/firebase-backend.js?v=20261103_3"></script>
+    <script src="/firebase-backend.js?v=20261201_1"></script>
     <script>
         let allGuests = [];
         let filteredGuests = [];
@@ -2110,33 +2135,65 @@ Alim & Vina`;
 
                 const previewLink = `${link}&admin_preview=1`;
 
-                // 1-Device Lock Status Badge & Reset Button
-                const isDeviceLocked = Boolean(g.device_token);
-                const lockBadgeDesktop = isDeviceLocked
-                    ? `<div style="display:flex;align-items:center;gap:4px;margin-top:5px;">
+                // 1-Device Lock Status Badge & Toggle/Reset Buttons
+                const isUnlockedMode = g.device_token === '__UNLOCKED__';
+                const isDeviceLocked = !isUnlockedMode && Boolean(g.device_token);
+
+                let lockBadgeDesktop = '';
+                let lockBadgeMobile = '';
+
+                if (isUnlockedMode) {
+                    lockBadgeDesktop = `<div style="display:flex;align-items:center;gap:4px;margin-top:5px;flex-wrap:wrap;">
+                           <span class="badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:0.7rem;padding:2px 7px;" title="Link undangan bebas dibuka di banyak perangkat">
+                               <i class="fas fa-unlock-alt"></i> Tidak Dikunci (Bebas)
+                           </span>
+                           <button class="btn btn-sm btn-secondary" style="padding:2px 6px;font-size:0.7rem;" onclick="toggleDeviceLock('${g.id}', '${escapeHtml(g.name)}', true)" title="Aktifkan Kunci 1 HP untuk tamu ini">
+                               <i class="fas fa-lock"></i> Kunci 1 HP
+                           </button>
+                       </div>`;
+                    lockBadgeMobile = `<span class="badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">
+                           <i class="fas fa-unlock-alt"></i> Tidak Dikunci (Bebas)
+                       </span>
+                       <button class="btn btn-sm btn-secondary" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleDeviceLock('${g.id}', '${escapeHtml(g.name)}', true)">
+                           <i class="fas fa-lock"></i> Kunci 1 HP
+                       </button>`;
+                } else if (isDeviceLocked) {
+                    lockBadgeDesktop = `<div style="display:flex;align-items:center;gap:4px;margin-top:5px;flex-wrap:wrap;">
                            <span class="badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:0.7rem;padding:2px 7px;" title="Terkunci di HP/perangkat tamu (${escapeHtml(g.locked_at || '')})">
                                <i class="fas fa-lock"></i> Terkunci (1 HP)
                            </span>
                            <button class="btn btn-sm btn-secondary" style="padding:2px 6px;font-size:0.7rem;" onclick="resetDeviceLock('${g.id}', '${escapeHtml(g.name)}')" title="Reset Kunci Perangkat agar tamu bisa buka di HP baru">
-                               <i class="fas fa-sync-alt"></i> Reset Kunci
+                               <i class="fas fa-sync-alt"></i> Reset
                            </button>
-                       </div>`
-                    : `<div style="margin-top:5px;">
-                           <span class="badge" style="background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;font-size:0.7rem;padding:2px 7px;">
-                               <i class="fas fa-lock-open"></i> Belum Dibuka (1 HP)
-                           </span>
+                           <button class="btn btn-sm btn-secondary" style="padding:2px 6px;font-size:0.7rem;" onclick="toggleDeviceLock('${g.id}', '${escapeHtml(g.name)}', false)" title="Lepas Kunci agar bebas dibuka di banyak HP">
+                               <i class="fas fa-unlock-alt"></i> Lepas Kunci
+                           </button>
                        </div>`;
-
-                const lockBadgeMobile = isDeviceLocked
-                    ? `<span class="badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">
+                    lockBadgeMobile = `<span class="badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">
                            <i class="fas fa-lock"></i> Terkunci di HP Tamu
                        </span>
                        <button class="btn btn-sm btn-secondary" style="padding:3px 8px;font-size:0.72rem;" onclick="resetDeviceLock('${g.id}', '${escapeHtml(g.name)}')">
-                           <i class="fas fa-sync-alt"></i> Reset Kunci HP
-                       </button>`
-                    : `<span class="badge" style="background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;">
-                           <i class="fas fa-lock-open"></i> Belum Dibuka (1 HP)
-                       </span>`;
+                           <i class="fas fa-sync-alt"></i> Reset
+                       </button>
+                       <button class="btn btn-sm btn-secondary" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleDeviceLock('${g.id}', '${escapeHtml(g.name)}', false)">
+                           <i class="fas fa-unlock-alt"></i> Lepas Kunci
+                       </button>`;
+                } else {
+                    lockBadgeDesktop = `<div style="display:flex;align-items:center;gap:4px;margin-top:5px;flex-wrap:wrap;">
+                           <span class="badge" style="background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;font-size:0.7rem;padding:2px 7px;">
+                               <i class="fas fa-lock"></i> Kunci Aktif (Belum Dibuka)
+                           </span>
+                           <button class="btn btn-sm btn-secondary" style="padding:2px 6px;font-size:0.7rem;" onclick="toggleDeviceLock('${g.id}', '${escapeHtml(g.name)}', false)" title="Ubah menjadi Tidak Dikunci (Bebas banyak HP)">
+                               <i class="fas fa-unlock-alt"></i> Lepas Kunci
+                           </button>
+                       </div>`;
+                    lockBadgeMobile = `<span class="badge" style="background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;">
+                           <i class="fas fa-lock"></i> Kunci Aktif (1 HP)
+                       </span>
+                       <button class="btn btn-sm btn-secondary" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleDeviceLock('${g.id}', '${escapeHtml(g.name)}', false)">
+                           <i class="fas fa-unlock-alt"></i> Lepas Kunci
+                       </button>`;
+                }
 
                 // 1. Build Desktop Table Row
                 tableHtml += `
@@ -2633,6 +2690,7 @@ Alim & Vina`;
             const salutation = document.getElementById('guest-salutation').value;
             const category = document.getElementById('guest-category').value;
             const phone = document.getElementById('guest-phone').value.trim();
+            const lock_enabled = document.getElementById('guest-lock-mode').value === 'true';
 
             if (!name) return;
 
@@ -2640,11 +2698,11 @@ Alim & Vina`;
                 const res = await fetch('/api/guests', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, salutation, category, phone })
+                    body: JSON.stringify({ name, salutation, category, phone, lock_enabled })
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast(`Tamu '${name}' berhasil ditambahkan!`);
+                    showToast(`Tamu '${name}' berhasil ditambahkan (${lock_enabled ? 'Kunci 1 HP' : 'Tidak Dikunci'})!`);
                     document.getElementById('guest-name').value = '';
                     document.getElementById('guest-phone').value = '';
                     fetchGuests();
@@ -2664,6 +2722,7 @@ Alim & Vina`;
             const text = document.getElementById('bulk-names').value.trim();
             const category = document.getElementById('bulk-category').value;
             const salutation = document.getElementById('bulk-salutation').value;
+            const lock_enabled = document.getElementById('bulk-lock-mode').value === 'true';
 
             if (!text) return;
 
@@ -2678,7 +2737,8 @@ Alim & Vina`;
                         bulk: true,
                         names: lines,
                         category: category,
-                        salutation: salutation
+                        salutation: salutation,
+                        lock_enabled: lock_enabled
                     })
                 });
                 const data = await res.json();
@@ -2686,7 +2746,7 @@ Alim & Vina`;
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil!',
-                        text: `${data.count} tamu dan tautan undangan telah dibuat.`
+                        text: `${data.count} tamu dan tautan undangan telah dibuat (${lock_enabled ? 'Kunci 1 HP' : 'Tidak Dikunci'}).`
                     });
                     document.getElementById('bulk-names').value = '';
                     switchTab('single');
@@ -2712,6 +2772,7 @@ Alim & Vina`;
             document.getElementById('edit-status').value = guest.rsvp_status || 'pending';
             document.getElementById('edit-pax').value = guest.pax || 0;
             document.getElementById('edit-checkin').value = guest.checked_in ? 'true' : 'false';
+            document.getElementById('edit-lock-mode').value = guest.device_token === '__UNLOCKED__' ? 'false' : 'true';
             document.getElementById('edit-message').value = guest.message || '';
 
             document.getElementById('edit-modal').classList.add('active');
@@ -2731,13 +2792,14 @@ Alim & Vina`;
             const rsvp_status = document.getElementById('edit-status').value;
             const pax = parseInt(document.getElementById('edit-pax').value || 0);
             const checked_in = document.getElementById('edit-checkin').value === 'true';
+            const lock_enabled = document.getElementById('edit-lock-mode').value === 'true';
             const message = document.getElementById('edit-message').value.trim();
 
             try {
                 const res = await fetch('/api/guests', {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id, name, salutation, category, phone, rsvp_status, pax, checked_in, message })
+                    body: JSON.stringify({ id, name, salutation, category, phone, rsvp_status, pax, checked_in, lock_enabled, message })
                 });
                 const data = await res.json();
                 if (data.success) {
@@ -2780,6 +2842,27 @@ Alim & Vina`;
                     console.error(err);
                     Swal.fire({ icon: 'error', title: 'Error', text: 'Gagal menghapus tamu.' });
                 }
+            }
+        }
+
+        // Toggle Lock Mode (Locked 1 HP vs Unlocked / Bebas)
+        async function toggleDeviceLock(id, name, wantLock) {
+            try {
+                const res = await fetch('/api/toggle-device-lock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, lock_enabled: wantLock })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(data.message || 'Status kunci undangan diperbarui!');
+                    fetchGuests();
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Gagal', text: data.message || 'Gagal mengubah opsi kunci undangan.' });
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire({ icon: 'error', title: 'Error', text: 'Gagal mengubah opsi kunci undangan.' });
             }
         }
 
